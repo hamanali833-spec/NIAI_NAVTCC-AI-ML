@@ -1,0 +1,92 @@
+==================================================
+SafeSight AI — Project Scope
+==================================================
+(NETSOL/NAVTTC Training Project )
+
+--------------------------------------------------
+1. PROJECT OBJECTIVE
+--------------------------------------------------
+A CCTV-based Computer Vision system for workplace
+safety monitoring, built around three modules.
+
+--------------------------------------------------
+2. MODULES
+--------------------------------------------------
+
+Module 1 — PPE Detection (ML core)
+  - Detects: person, helmet, vest, gloves
+  - Flags violations: no-helmet, no-vest, no-gloves
+  - This is the real trained-ML part of the project.
+
+Module 2 — Restricted Zone + Employee Authorization
+  - Detects when a person enters a restricted zone
+    (rule-based: polygon / point-in-polygon check)
+  - Checks if that specific person is authorized for
+    that zone (database lookup against an employee
+    permission list)
+  - Only flags a violation if UNAUTHORIZED, not just
+    "person in zone"
+
+Module 3 — Emergency Exit Monitoring
+  - Monitors a defined clearance zone in front of
+    emergency exit gates
+  - Flags an alert if the zone is blocked by objects
+    for longer than a time threshold
+
+
+--------------------------------------------------
+3. ARCHITECTURE SUMMARY
+--------------------------------------------------
+Camera -> frames
+  -> Person + PPE detection (ML, trained model)
+  -> Module 1: PPE compliance check (rule-based,
+     using detection output)
+  -> Module 2: Zone check (rule-based) + identity
+     (ML, limited scope for MVP) + authorization
+     (database)
+  -> Module 3: Exit-zone obstruction check
+     (rule-based + detection)
+  -> Decision Engine (rule-based severity logic)
+  -> Alerts / Dashboard
+
+Only detection/recognition steps are ML. Zone
+checks, authorization, decision logic, and alerting
+are normal rule-based software.
+
+--------------------------------------------------
+4. DATASET
+--------------------------------------------------
+Primary dataset: "My First Project" (Kirans Workspace),
+Roboflow Universe, forked/downloaded as
+SafeSight-PPE-Dataset on Kaggle.
+
+  - Total images: 5,140
+  - Format: YOLOv8
+  - License: CC BY 4.0
+  - Classes used (6): helmet, vest, gloves,
+    no-helmet, no-vest, no-gloves
+    
+--------------------------------------------------
+5. SEVERITY / DECISION LOGIC (planned)
+--------------------------------------------------
+Based on which of helmet/vest/gloves are missing for
+a detected person:
+
+  All present                    -> SAFE
+  Only gloves missing            -> NORMAL
+  Only helmet OR only vest missing -> PARTIAL
+  Helmet + vest missing           -> HIGH
+  Nothing present                 -> CRITICAL
+
+(Exact thresholds to be finalized in Phase 11 —
+Decision Engine implementation.)
+
+--------------------------------------------------
+7. STATUS (as of this writing)
+--------------------------------------------------
+[DONE] Dataset research and selection
+[DONE] Dataset downloaded, verified on Kaggle
+[DONE] Annotation inspection (box visualization,
+       class counts) — Phase 4 complete
+[NEXT] Baseline model training (Phase 6)
+[NEXT] Decision Engine implementation (Module 2 folder)
